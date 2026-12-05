@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMS Opt-In — eChama</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="How eChama members consent to receive security codes and account alerts by text message." />
+  <link rel="icon" type="image/png" href="/echama-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      background: #FAFAF9;
+      color: #1C1917;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    :root {
+      --bg:         #FAFAF9;
+      --surface:    #FFFFFF;
+      --nav-bg:     #1C1917;
+      --primary:    #059669;
+      --primary-dk: #047857;
+      --primary-lt: #ECFDF5;
+      --text:       #1C1917;
+      --text-muted: #78716C;
+      --border:     #E7E5E4;
+      --radius:     8px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--nav-bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      text-decoration: none;
+    }
+    .nav-logo-img {
+      height: 56px; width: auto; display: block; object-fit: contain; margin-top: 6px;
+    }
+    .nav-logo-text { font-size: 18px; font-weight: 700; color: #fff; margin-left: -13px; }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.65); text-decoration: none; font-size: 14px;
+      font-weight: 500; padding: 6px 14px; border-radius: var(--radius);
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .btn-nav {
+      background: var(--primary); color: #fff; text-decoration: none;
+      font-size: 14px; font-weight: 600; padding: 8px 20px;
+      border-radius: var(--radius); border: none; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-nav:hover { background: var(--primary-dk); }
+
+    /* ── Hamburger / Mobile Nav ──────────────────────────────────────── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .nav-mobile-menu {
+      display: none;
+      background: var(--nav-bg);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 4px 0 16px;
+    }
+    .nav-mobile-menu.open { display: block; }
+    .nav-mobile-menu a {
+      display: block;
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: color 0.15s;
+    }
+    .nav-mobile-menu a:last-child { border-bottom: none; }
+    .nav-mobile-menu a.active,
+    .nav-mobile-menu a:hover { color: #fff; }
+    .nav-mobile-cta {
+      color: var(--primary) !important;
+      font-weight: 600 !important;
+      margin-top: 4px;
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 0 48px;
+    }
+    .page-header-label {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--primary); margin-bottom: 12px;
+    }
+    .page-header h1 {
+      font-size: 40px; font-weight: 800; letter-spacing: -1px;
+      color: var(--text); margin-bottom: 12px;
+    }
+    .page-header-meta {
+      font-size: 14px; color: var(--text-muted);
+    }
+
+    /* ── Policy body ── */
+    .policy-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 56px;
+      padding: 64px 0 96px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .policy-layout { grid-template-columns: 1fr; }
+      .policy-toc { display: none; }
+      .page-header h1 { font-size: 28px; }
+      .nav-links { display: none; }
+      .nav-right { gap: 6px; }
+      .nav-logo-img { height: 40px; }
+      .nav-logo-text { font-size: 17px; }
+      .btn-nav { padding: 7px 14px; font-size: 13px; }
+      .nav-hamburger { display: flex; }
+    }
+
+    /* ── Table of contents ── */
+    .policy-toc {
+      position: sticky;
+      top: 84px;
+    }
+    .toc-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px;
+    }
+    .toc-list { list-style: none; }
+    .toc-list li { margin-bottom: 6px; }
+    .toc-list a {
+      font-size: 13px; color: var(--text-muted); text-decoration: none;
+      line-height: 1.5; transition: color 0.15s;
+    }
+    .toc-list a:hover { color: var(--primary); }
+
+    /* ── Policy content ── */
+    .policy-content section {
+      margin-bottom: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .policy-content section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    .policy-content h2 {
+      font-size: 22px; font-weight: 700; color: var(--text);
+      letter-spacing: -0.3px; margin-bottom: 16px;
+    }
+    .policy-content h3 {
+      font-size: 16px; font-weight: 600; color: var(--text);
+      margin-top: 24px; margin-bottom: 10px;
+    }
+    .policy-content p {
+      font-size: 15px; color: var(--text-muted); line-height: 1.75;
+      margin-bottom: 14px;
+    }
+    .policy-content p:last-child { margin-bottom: 0; }
+    .policy-content ul {
+      margin: 10px 0 14px 0; padding-left: 20px;
+    }
+    .policy-content ul li {
+      font-size: 15px; color: var(--text-muted); line-height: 1.75;
+      margin-bottom: 6px;
+    }
+    .highlight-box {
+      background: var(--primary-lt);
+      border: 1px solid #A7F3D0;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .highlight-box p {
+      color: #065F46;
+      margin-bottom: 0;
+      font-size: 14px;
+    }
+    .stripe-box {
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .stripe-box p {
+      color: #4C1D95;
+      margin-bottom: 0;
+      font-size: 14px;
+    }
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 2px);
+      padding: 28px 32px;
+      margin-top: 16px;
+    }
+    .contact-card p { color: var(--text); margin-bottom: 6px; }
+    .contact-card a { color: var(--primary); text-decoration: none; }
+    .contact-card a:hover { text-decoration: underline; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--nav-bg);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 48px 0 32px;
+    }
+    .footer-inner {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    }
+    .footer-logo { display: flex; align-items: center; gap: 0; text-decoration: none; }
+    .footer-logo-img { height: 56px; width: auto; display: block; object-fit: contain; margin-top: 6px; }
+    .footer-logo-text { font-size: 16px; font-weight: 700; color: #fff; margin-left: -13px; }
+    .footer-links { display: flex; gap: 24px; list-style: none; flex-wrap: wrap; }
+    .footer-links a {
+      color: rgba(255,255,255,0.45); text-decoration: none;
+      font-size: 14px; transition: color 0.15s;
+    }
+    .footer-links a:hover { color: rgba(255,255,255,0.9); }
+    .footer-copy {
+      width: 100%; text-align: center; font-size: 13px;
+      color: rgba(255,255,255,0.25); margin-top: 32px;
+      padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ── SMS opt-in page ── */
+    .optin-content { max-width: 820px; padding: 64px 0 96px; }
+    .optin-figure {
+      margin: 20px 0 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 2px);
+      padding: 12px;
+    }
+    .optin-figure img { width: 100%; height: auto; display: block; border-radius: var(--radius); }
+    .optin-figure figcaption { font-size: 13px; color: var(--text-muted); margin-top: 10px; text-align: center; }
+    .disclosure-quote {
+      background: var(--primary-lt);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin: 16px 0;
+      color: #065F46;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav>
+    <div class="container">
+      <div class="nav-inner">
+        <a href="/echama.html" class="nav-logo">
+          <img src="/echama-logo.png" alt="eChama logo" class="nav-logo-img" />
+          <span class="nav-logo-text">eChama</span>
+        </a>
+        <div class="nav-right">
+          <ul class="nav-links">
+            <li><a href="/echama.html">Home</a></li>
+            <li><a href="/echama.html#features">About</a></li>
+            <li><a href="/support.html">Support</a></li>
+          </ul>
+          <a href="/auth/login" class="btn-nav">Login →</a>
+          <button class="nav-hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+      <!-- Mobile dropdown -->
+      <div class="nav-mobile-menu" id="nav-mobile-menu">
+        <a href="/echama.html">Home</a>
+        <a href="/echama.html#features">About</a>
+        <a href="/support.html">Support</a>
+        <a href="/auth/login" class="nav-mobile-cta">Login →</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="container">
+      <div class="page-header-label">Legal</div>
+      <h1>SMS Opt-In</h1>
+      <p class="page-header-meta">How eChama members consent to text messages &nbsp;·&nbsp; Last updated: December 5, 2026</p>
+    </div>
+  </div>
+
+  <!-- ── Content ── -->
+  <div class="container">
+    <div class="policy-content optin-content">
+
+      <section id="how-members-opt-in">
+        <h2>How members opt in</h2>
+        <p>
+          eChama is a group savings platform for cooperative savings clubs. Members
+          create an account on the eChama sign-up form, which requires a mobile phone
+          number. Directly below the phone number field, the form shows the SMS
+          disclosure quoted below. To create an account, the member must also tick
+          the box agreeing to the eChama
+          <a href="/terms#account">Terms of Service</a> and
+          <a href="/privacy#how-we-use">Privacy Policy</a>, then select
+          <strong>Create Account</strong>. The first text message a member receives
+          is the code that verifies their phone number.
+        </p>
+
+        <figure class="optin-figure">
+          <img src="/sms-opt-in-signup.png"
+               alt="eChama sign-up form showing the phone number field, the SMS consent disclosure beneath it, the Terms of Service and Privacy Policy agreement checkbox, and the Create Account button"
+               width="2534" height="1666" />
+          <figcaption>The eChama sign-up form (shown with sample data).</figcaption>
+        </figure>
+      </section>
+
+      <section id="disclosure">
+        <h2>The disclosure shown on the form</h2>
+        <div class="disclosure-quote">
+          By providing your mobile number, you agree to receive security codes and
+          account alerts from eChama by text. Message frequency varies. Message and
+          data rates may apply. Reply STOP to opt out, HELP for help.
+        </div>
+      </section>
+
+      <section id="program-details">
+        <h2>About the eChama SMS program</h2>
+        <ul>
+          <li><strong>Messages sent:</strong> one-time security codes (phone verification, sign-in, password or phone number changes, and linking or removing a bank account) and account security alerts (for example, when the phone number on an account is changed).</li>
+          <li><strong>No marketing:</strong> eChama never sends marketing or promotional text messages.</li>
+          <li><strong>Frequency:</strong> message frequency varies with account activity.</li>
+          <li><strong>Cost:</strong> message and data rates may apply.</li>
+          <li><strong>Opt out:</strong> reply <strong>STOP</strong> to any message. Because security codes are required to sign in and to change bank accounts, opting out may prevent you from completing those actions.</li>
+          <li><strong>Help:</strong> reply <strong>HELP</strong>, email <a href="mailto:support@echama.com">support@echama.com</a>, or call <a href="tel:+16513179215">651-317-9215</a>.</li>
+          <li><strong>Privacy:</strong> mobile numbers and SMS consent are not shared with third parties for marketing.</li>
+        </ul>
+        <p>
+          Full terms: <a href="/terms#account">Terms of Service, section 3.5</a> and
+          <a href="/privacy#how-we-use">Privacy Policy, section 4.1</a>.
+        </p>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <a href="/echama.html" class="footer-logo">
+          <img src="/echama-logo.png" alt="eChama logo" class="footer-logo-img" />
+          <span class="footer-logo-text">eChama</span>
+        </a>
+        <ul class="footer-links">
+          <li><a href="/echama.html">Home</a></li>
+          <li><a href="/echama.html#features">About</a></li>
+          <li><a href="/terms.html">Terms</a></li>
+          <li><a href="/privacy.html">Privacy</a></li>
+          <li><a href="/support.html">Support</a></li>
+          <li><a href="/auth/login">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-copy">
+        &copy; 2026 eChama. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.querySelector('.nav-hamburger');
+      var menu = document.getElementById('nav-mobile-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', function () {
+        var open = btn.classList.toggle('open');
+        menu.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', function (e) {
+        if (!btn.contains(e.target) && !menu.contains(e.target)) {
+          btn.classList.remove('open');
+          menu.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
